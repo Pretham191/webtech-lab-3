@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Event Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .form-header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .required::after {
+            content: ' *';
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #fafbfc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error, select.error, textarea.error {
+            border-color: #e74c3c;
+            background-color: #fdf2f2;
+        }
+
+        input.success, select.success, textarea.success {
+            border-color: #27ae60;
+            background-color: #f8fffe;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 0.95em;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: 2px solid #bdc3c7;
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+            transform: translateY(-1px);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .success-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-header h1 {
+                font-size: 2em;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .field-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group.success .field-icon.success-icon {
+            opacity: 1;
+            color: #27ae60;
+        }
+
+        .form-group.error .field-icon.error-icon {
+            opacity: 1;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>🎉 Community Event Registration</h1>
+            <p>Join us for our annual community celebration! Please fill out all required fields to secure your spot.</p>
+        </div>
+
+        <form id="registrationForm" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fullName" class="required">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="fullName-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="required">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your@email.com">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="email-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="required">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="(555) 123-4567">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="phone-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="age" class="required">Age</label>
+                    <input type="number" id="age" name="age" placeholder="18" min="18" max="120">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="age-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="emergencyName" class="required">Emergency Contact Name</label>
+                    <input type="text" id="emergencyName" name="emergencyName" placeholder="Emergency contact name">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="emergencyName-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="emergencyPhone" class="required">Emergency Contact Phone</label>
+                    <input type="tel" id="emergencyPhone" name="emergencyPhone" placeholder="(555) 987-6543">
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="emergencyPhone-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tshirtSize" class="required">T-Shirt Size</label>
+                    <select id="tshirtSize" name="tshirtSize">
+                        <option value="">Select your size</option>
+                        <option value="XS">Extra Small (XS)</option>
+                        <option value="S">Small (S)</option>
+                        <option value="M">Medium (M)</option>
+                        <option value="L">Large (L)</option>
+                        <option value="XL">Extra Large (XL)</option>
+                        <option value="XXL">Double Extra Large (XXL)</option>
+                    </select>
+                    <span class="field-icon success-icon">✓</span>
+                    <span class="field-icon error-icon">✗</span>
+                    <div class="error-message" id="tshirtSize-error"></div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="dietaryRestrictions">Dietary Restrictions or Allergies</label>
+                    <textarea id="dietaryRestrictions" name="dietaryRestrictions" placeholder="Please list any dietary restrictions, allergies, or special requirements..."></textarea>
+                    <div class="error-message" id="dietaryRestrictions-error"></div>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="termsAgreement" name="termsAgreement">
+                <label for="termsAgreement" class="required">
+                    I agree to the <strong>Terms and Conditions</strong> and understand that this event involves physical activities. I acknowledge that participation is at my own risk and I release the organizers from any liability.
+                </label>
+            </div>
+            <div class="error-message" id="termsAgreement-error"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">Register Now</button>
+                <button type="button" class="btn btn-secondary" id="clearBtn">Clear Form</button>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <h3>🎊 Registration Successful!</h3>
+                <p>Thank you for registering! You'll receive a confirmation email shortly with event details.</p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        class FormValidator {
+            constructor() {
+                this.form = document.getElementById('registrationForm');
+                this.fields = {
+                    fullName: {
+                        element: document.getElementById('fullName'),
+                        validators: [this.validateRequired, this.validateName],
+                        errorElement: document.getElementById('fullName-error')
+                    },
+                    email: {
+                        element: document.getElementById('email'),
+                        validators: [this.validateRequired, this.validateEmail],
+                        errorElement: document.getElementById('email-error')
+                    },
+                    phone: {
+                        element: document.getElementById('phone'),
+                        validators: [this.validateRequired, this.validatePhone],
+                        errorElement: document.getElementById('phone-error')
+                    },
+                    age: {
+                        element: document.getElementById('age'),
+                        validators: [this.validateRequired, this.validateAge],
+                        errorElement: document.getElementById('age-error')
+                    },
+                    emergencyName: {
+                        element: document.getElementById('emergencyName'),
+                        validators: [this.validateRequired, this.validateName],
+                        errorElement: document.getElementById('emergencyName-error')
+                    },
+                    emergencyPhone: {
+                        element: document.getElementById('emergencyPhone'),
+                        validators: [this.validateRequired, this.validatePhone],
+                        errorElement: document.getElementById('emergencyPhone-error')
+                    },
+                    tshirtSize: {
+                        element: document.getElementById('tshirtSize'),
+                        validators: [this.validateRequired],
+                        errorElement: document.getElementById('tshirtSize-error')
+                    },
+                    termsAgreement: {
+                        element: document.getElementById('termsAgreement'),
+                        validators: [this.validateCheckbox],
+                        errorElement: document.getElementById('termsAgreement-error')
+                    }
+                };
+
+                this.init();
+            }
+
+            init() {
+                // Add event listeners
+                Object.keys(this.fields).forEach(fieldName => {
+                    const field = this.fields[fieldName];
+                    field.element.addEventListener('blur', () => this.validateField(fieldName));
+                    field.element.addEventListener('input', () => this.clearFieldError(fieldName));
+                });
+
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearForm());
+
+                // Phone formatting
+                ['phone', 'emergencyPhone'].forEach(fieldName => {
+                    this.fields[fieldName].element.addEventListener('input', (e) => this.formatPhone(e));
+                });
+            }
+
+            validateRequired(value, fieldName) {
+                if (!value || value.trim() === '') {
+                    return `${this.getFieldLabel(fieldName)} is required`;
+                }
+                return null;
+            }
+
+            validateName(value) {
+                if (value && value.length < 2) {
+                    return 'Name must be at least 2 characters long';
+                }
+                if (value && !/^[a-zA-Z\s'-]+$/.test(value)) {
+                    return 'Name can only contain letters, spaces, hyphens, and apostrophes';
+                }
+                return null;
+            }
+
+            validateEmail(value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (value && !emailRegex.test(value)) {
+                    return 'Please enter a valid email address';
+                }
+                return null;
+            }
+
+            validatePhone(value) {
+                const phoneRegex = /^\(\d{3}\)\s\d{3}-\d{4}$|^\d{10}$/;
+                const digitsOnly = value.replace(/\D/g, '');
+                if (value && digitsOnly.length !== 10) {
+                    return 'Phone number must be 10 digits';
+                }
+                return null;
+            }
+
+            validateAge(value) {
+                const age = parseInt(value);
+                if (value && (isNaN(age) || age < 18 || age > 120)) {
+                    return 'Age must be between 18 and 120';
+                }
+                return null;
+            }
+
+            validateCheckbox(value, fieldName) {
+                const checkbox = this.fields[fieldName].element;
+                if (!checkbox.checked) {
+                    return 'You must agree to the terms and conditions';
+                }
+                return null;
+            }
+
+            validateField(fieldName) {
+                const field = this.fields[fieldName];
+                const value = field.element.type === 'checkbox' ? field.element.checked : field.element.value;
+                
+                for (const validator of field.validators) {
+                    const error = validator.call(this, value, fieldName);
+                    if (error) {
+                        this.showFieldError(fieldName, error);
+                        return false;
+                    }
+                }
+
+                this.showFieldSuccess(fieldName);
+                return true;
+            }
+
+            showFieldError(fieldName, message) {
+                const field = this.fields[fieldName];
+                field.element.classList.add('error');
+                field.element.classList.remove('success');
+                field.errorElement.textContent = message;
+                field.errorElement.classList.add('show');
+                field.element.parentElement.classList.add('error');
+                field.element.parentElement.classList.remove('success');
+            }
+
+            showFieldSuccess(fieldName) {
+                const field = this.fields[fieldName];
+                field.element.classList.remove('error');
+                field.element.classList.add('success');
+                field.errorElement.classList.remove('show');
+                field.element.parentElement.classList.remove('error');
+                field.element.parentElement.classList.add('success');
+            }
+
+            clearFieldError(fieldName) {
+                const field = this.fields[fieldName];
+                if (field.element.classList.contains('error')) {
+                    field.element.classList.remove('error');
+                    field.errorElement.classList.remove('show');
+                    field.element.parentElement.classList.remove('error');
+                }
+            }
+
+            getFieldLabel(fieldName) {
+                const labels = {
+                    fullName: 'Full Name',
+                    email: 'Email Address',
+                    phone: 'Phone Number',
+                    age: 'Age',
+                    emergencyName: 'Emergency Contact Name',
+                    emergencyPhone: 'Emergency Contact Phone',
+                    tshirtSize: 'T-Shirt Size',
+                    termsAgreement: 'Terms Agreement'
+                };
+                return labels[fieldName] || fieldName;
+            }
+
+            formatPhone(e) {
+                const value = e.target.value.replace(/\D/g, '');
+                let formatted = value;
+                
+                if (value.length >= 6) {
+                    formatted = `(${value.substr(0, 3)}) ${value.substr(3, 3)}-${value.substr(6, 4)}`;
+                } else if (value.length >= 3) {
+                    formatted = `(${value.substr(0, 3)}) ${value.substr(3)}`;
+                }
+                
+                e.target.value = formatted;
+            }
+
+            validateForm() {
+                let isValid = true;
+                Object.keys(this.fields).forEach(fieldName => {
+                    if (!this.validateField(fieldName)) {
+                        isValid = false;
+                    }
+                });
+                return isValid;
+            }
+
+            handleSubmit(e) {
+                e.preventDefault();
+                
+                if (this.validateForm()) {
+                    // Simulate form submission
+                    const submitBtn = document.getElementById('submitBtn');
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Processing...';
+                    
+                    setTimeout(() => {
+                        this.showSuccessMessage();
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Register Now';
+                    }, 1500);
+                }
+            }
+
+            showSuccessMessage() {
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.add('show');
+                
+                // Scroll to success message
+                successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 5000);
+            }
+
+            clearForm() {
+                this.form.reset();
+                
+                // Clear all validation states
+                Object.keys(this.fields).forEach(fieldName => {
+                    const field = this.fields[fieldName];
+                    field.element.classList.remove('error', 'success');
+                    field.errorElement.classList.remove('show');
+                    field.element.parentElement.classList.remove('error', 'success');
+                });
+
+                // Hide success message if visible
+                document.getElementById('successMessage').classList.remove('show');
+            }
+        }
+
+        // Initialize form validator when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new FormValidator();
+        });
+    </script>
+</body>
+</html>
